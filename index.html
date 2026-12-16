@@ -132,7 +132,11 @@
     padding:0;
     background:#fff;
     box-sizing:border-box;
+    display:flex;
+    flex-direction:column;
   }
+  #invoice-print .inv-body{flex:1;}
+  #invoice-print .inv-footer{margin-top:auto;}
   .inv-header{background:var(--purple-900);color:#fff;text-align:center;padding:14px;font-size:20px;font-weight:800;letter-spacing:1px;}
   .inv-body{padding:26px 28px;}
   .inv-title{text-align:center;margin-bottom:14px;}
@@ -149,6 +153,52 @@
   .inv-note{display:flex;gap:8px;font-size:12.5px;margin-bottom:7px;align-items:flex-start;}
   .inv-note .dot{color:var(--purple-600);flex:none;}
   .inv-footer{background:var(--purple-900);color:var(--purple-300);text-align:center;padding:10px;font-size:12.5px;}
+
+  .seg{display:flex;background:var(--purple-100);border-radius:10px;padding:4px;gap:4px;}
+  .seg button{flex:1;border:none;background:transparent;padding:9px 10px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer;font-family:inherit;}
+  .seg button.on{background:var(--purple-800);color:#fff;box-shadow:var(--shadow);}
+  .adj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;}
+  .adj-box{background:var(--purple-100);border-radius:9px;padding:10px 12px;}
+  .adj-box .lbl{font-size:13.5px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .adj-box input[type=checkbox]{width:18px;height:18px;accent-color:var(--purple-700);}
+  .disc-row{display:flex;gap:6px;}
+  .disc-row select{width:80px;flex:none;}
+  .breakdown{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:13.5px;margin-top:12px;background:#fbfaff;border:1px solid var(--purple-150);border-radius:10px;padding:12px 14px;}
+  .breakdown .neg{color:var(--danger);}
+  .breakdown .sep{grid-column:1/-1;border-top:1px dashed var(--purple-300);}
+  .breakdown .big{font-weight:800;color:var(--purple-800);font-size:15px;}
+  .sticky-total .mini{font-size:11.5px;color:var(--purple-300);margin-top:2px;}
+  .doc-badge{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle;}
+  .doc-badge.qt{background:var(--purple-150);color:var(--purple-700);}
+  .doc-badge.inv{background:#f3ead9;color:#7d5c30;}
+  .num-tag{font-family:Consolas,monospace;font-size:12px;color:var(--purple-600);direction:ltr;unicode-bidi:embed;}
+  .settings-note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7;}
+  /* invoice v2 */
+  .inv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:26px 28px 18px;border-bottom:3px solid var(--purple-800);}
+  .inv-brand{font-size:26px;font-weight:800;color:var(--purple-900);letter-spacing:.5px;}
+  .inv-brand span{color:var(--gold);font-weight:400;}
+  .inv-seller{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.8;}
+  .inv-doc{text-align:left;}
+  .inv-doc .t{font-size:22px;font-weight:800;color:var(--purple-800);}
+  .inv-doc .te{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700;}
+  .inv-doc .no{margin-top:8px;display:inline-block;background:var(--purple-900);color:#fff;border-radius:7px;padding:5px 11px;font-family:Consolas,monospace;font-size:13px;direction:ltr;}
+  .inv-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 28px;}
+  .inv-info .box{background:var(--purple-100);border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.9;}
+  .inv-info .box b{color:var(--purple-800);display:block;font-size:11.5px;margin-bottom:2px;}
+  .inv-body{padding:4px 28px 20px;}
+  .inv-table th:first-child,.inv-table td:first-child{width:34px;text-align:center;color:var(--muted);}
+  .inv-sum{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;}
+  .inv-sum .left{flex:1;}
+  .inv-sum table{width:300px;border-collapse:collapse;font-size:13px;}
+  .inv-sum td{padding:7px 10px;border-bottom:1px solid var(--purple-100);}
+  .inv-sum td:last-child{text-align:left;font-weight:700;white-space:nowrap;}
+  .inv-sum tr.neg td:last-child{color:var(--danger);}
+  .inv-sum tr.grand td{background:var(--purple-900);color:#fff;font-size:15px;font-weight:800;border:none;}
+  .inv-sum tr.grand td:first-child{border-radius:0 8px 8px 0;}
+  .inv-sum tr.grand td:last-child{border-radius:8px 0 0 8px;}
+  .inv-qr{width:110px;height:110px;}
+  .inv-qr img,.inv-qr canvas{width:110px!important;height:110px!important;}
+  .inv-ref{font-size:11.5px;color:var(--muted);margin-bottom:10px;}
   @page{
     size:A4 portrait;
     margin:0;
@@ -203,6 +253,7 @@
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -219,7 +270,7 @@
 <div class="app" id="mainApp" style="display:none;">
   <div class="topbar">
     <div>
-      <div class="brand">Draw<span>دروو</span></div>
+      <div class="brand">Draw <span>دروو</span></div>
       <div class="tagline">نظام التسعير وإدارة عروض الأسعار</div>
     </div>
     <div class="tagline" id="storageStatus" style="text-align:left;">جاري التحقق...</div>
@@ -229,11 +280,21 @@
     <button class="tab active" data-tab="new">عرض سعر جديد</button>
     <button class="tab" data-tab="history">السجل والعملاء</button>
     <button class="tab" data-tab="catalog">الخدمات والأسعار</button>
+    <button class="tab" data-tab="settings">الإعدادات</button>
   </div>
 
   <!-- NEW QUOTATION TAB -->
   <section class="tab-panel active" id="tab-new">
     <div id="new-msg"></div>
+    <div class="card">
+      <h3>نوع المستند</h3>
+      <div class="seg" id="docTypeSeg">
+        <button data-type="QT" class="on">عرض سعر</button>
+        <button data-type="INV">فاتورة ضريبية</button>
+      </div>
+      <div class="settings-note" id="nextNumberNote"></div>
+    </div>
+
     <div class="card">
       <h3>بيانات العميل</h3>
       <div class="row">
@@ -244,6 +305,16 @@
         <div>
           <label>التاريخ</label>
           <input type="date" id="quoteDate">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>جوال العميل (اختياري)</label>
+          <input type="text" id="clientPhone" inputmode="tel" placeholder="05xxxxxxxx">
+        </div>
+        <div>
+          <label>الرقم الضريبي للعميل (اختياري — للشركات)</label>
+          <input type="text" id="clientVat" inputmode="numeric" placeholder="3xxxxxxxxxxxxx3">
         </div>
       </div>
     </div>
@@ -273,10 +344,22 @@
     <div class="card">
       <h3>الخدمات المختارة</h3>
       <div id="selectedList"></div>
-      <div class="rush-toggle" style="margin-top:10px;">
-        <input type="checkbox" id="rushCheck">
-        <label style="margin:0;" for="rushCheck">تصميم مستعجل (+50% على الإجمالي)</label>
+      <div class="adj-grid">
+        <div class="adj-box">
+          <div class="lbl"><input type="checkbox" id="rushCheck"><label style="margin:0;color:var(--text);" for="rushCheck">تصميم مستعجل (+50%)</label></div>
+        </div>
+        <div class="adj-box">
+          <div class="lbl"><input type="checkbox" id="vatCheck"><label style="margin:0;color:var(--text);" for="vatCheck" id="vatLabel">ضريبة القيمة المضافة 15%</label></div>
+        </div>
+        <div class="adj-box">
+          <div class="lbl">الخصم</div>
+          <div class="disc-row">
+            <input type="number" id="discValue" min="0" placeholder="0">
+            <select id="discType"><option value="pct">%</option><option value="amt">ر.س</option></select>
+          </div>
+        </div>
       </div>
+      <div class="breakdown" id="breakdown"></div>
     </div>
 
     <div class="card">
@@ -286,8 +369,9 @@
 
     <div class="sticky-total">
       <div>
-        <div style="font-size:12.5px;color:var(--purple-300);">الإجمالي الكلي</div>
+        <div style="font-size:12.5px;color:var(--purple-300);" id="totalLabel">الإجمالي الكلي</div>
         <div class="num" id="totalDisplay">0 ر.س</div>
+        <div class="mini" id="totalMini"></div>
       </div>
       <button class="btn btn-primary" id="saveQuoteBtn">حفظ وإصدار العرض</button>
     </div>
@@ -296,8 +380,9 @@
   <!-- HISTORY TAB -->
   <section class="tab-panel" id="tab-history">
     <div class="card search-box">
-      <label>بحث باسم العميل</label>
-      <input type="text" id="searchClient" placeholder="اكتب اسم العميل...">
+      <label>بحث باسم العميل أو الرقم</label>
+      <input type="text" id="searchClient" placeholder="اسم العميل أو رقم المستند مثل INV-2026-0003">
+      <div class="seg" id="histFilter" style="margin-top:10px;"><button data-f="all" class="on">الكل</button><button data-f="QT">عروض الأسعار</button><button data-f="INV">الفواتير</button></div>
     </div>
     <div id="historyList"></div>
   </section>
@@ -321,6 +406,47 @@
         <div><label>السعر الافتراضي</label><input type="number" id="cat_default" min="0"></div>
       </div>
       <button class="btn btn-primary" style="margin-top:10px;" id="cat_addBtn">حفظ الخدمة</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS TAB -->
+  <section class="tab-panel" id="tab-settings">
+    <div id="settings-msg"></div>
+    <div class="card">
+      <h3>بيانات المنشأة (تظهر على المستندات)</h3>
+      <div class="row">
+        <div><label>اسم المنشأة</label><input type="text" id="set_name"></div>
+        <div><label>الرقم الضريبي (15 رقم)</label><input type="text" id="set_vat" inputmode="numeric" placeholder="3xxxxxxxxxxxxx3"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>السجل التجاري (اختياري)</label><input type="text" id="set_cr"></div>
+        <div><label>الجوال</label><input type="text" id="set_phone"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>العنوان / المدينة</label><input type="text" id="set_address"></div>
+        <div><label>البريد أو حساب الإنستقرام</label><input type="text" id="set_contact"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>الضريبة والترقيم</h3>
+      <div class="row">
+        <div><label>نسبة الضريبة %</label><input type="number" id="set_vatRate" min="0" step="0.5"></div>
+        <div><label>الضريبة مفعّلة افتراضياً؟</label><select id="set_vatDefault"><option value="1">نعم</option><option value="0">لا</option></select></div>
+        <div><label>صلاحية عرض السعر (أيام)</label><input type="number" id="set_validity" min="0"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>بادئة عروض الأسعار</label><input type="text" id="set_qtPrefix" dir="ltr"></div>
+        <div><label>آخر رقم عرض سعر مستخدم</label><input type="number" id="set_qtCounter" min="0"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>بادئة الفواتير</label><input type="text" id="set_invPrefix" dir="ltr"></div>
+        <div><label>آخر رقم فاتورة مستخدم</label><input type="number" id="set_invCounter" min="0"></div>
+      </div>
+      <div class="settings-note">الترقيم تلقائي ومتسلسل: كل مستند جديد يأخذ الرقم اللي بعد "آخر رقم مستخدم". لو عندك فواتير قديمة خارج النظام، حطي آخر رقم وصلتي له.<br>الأسعار في قائمة الخدمات تُعتبر قبل الضريبة، والضريبة تنحسب على المبلغ بعد الخصم.</div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>نص أسفل المستند</label><input type="text" id="set_footer"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" id="saveSettingsBtn">حفظ الإعدادات</button>
     </div>
   </section>
 </div>
@@ -373,15 +499,26 @@ const REMOTE = {
   url: 'https://script.google.com/macros/s/AKfycbx9nUviztbgl_gt13D6b3-NPE1xiPvOIgoY3GFcp_W4enLMKHDDypt1zxfwgOvE7MnH/exec',
   token: 'DrowSecret2026'
 };
-const todayISO = () => new Date().toISOString().slice(0,10);
-const fmtDate = (iso) => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+const todayISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const fmtDate = (iso) => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const r2 = (n) => Math.round((Number(n)||0)*100)/100;
 
 const DEFAULT_NOTES = "يشمل السعر 3–4 تعديلات لكل عنصر\nأي تعديل إضافي بعد الاتفاق يُحسب بشكل منفصل\nيُطلب دفع 50% مقدماً لبدء العمل، والباقي عند التسليم";
+const DEFAULT_CATEGORIES = ["تصاميم الأكواب","تصاميم التغليف","الهوية البصرية","إضافات وخدمات أخرى"];
+
+function defaultSettings(){
+  return {
+    businessName:'Draw دروو', vatNumber:'', cr:'', phone:'', address:'', contact:'',
+    vatRate:15, vatDefault:true, validityDays:15,
+    qtPrefix:'QT', invPrefix:'INV', counters:{QT:0, INV:0},
+    footer:'شكراً لثقتكم بنا'
+  };
+}
 
 function defaultDB(){
   return {
-    categories: ["تصاميم الأكواب","تصاميم التغليف","الهوية البصرية","إضافات وخدمات أخرى"],
+    categories: DEFAULT_CATEGORIES.slice(),
     catalog: [
       {id:uid(),category:"تصاميم الأكواب",nameAr:"تصميم كوب بسيط (نص + عنصر بسيط)",nameEn:"Simple Cup Design",min:150,max:200,price:175,usage:0},
       {id:uid(),category:"تصاميم الأكواب",nameAr:"تصميم كوب برسمة مخصصة (رسمة خفيفة)",nameEn:"Custom Illustration Cup",min:300,max:400,price:350,usage:0},
@@ -394,35 +531,48 @@ function defaultDB(){
       {id:uid(),category:"الهوية البصرية",nameAr:"هوية بصرية كاملة",nameEn:"Full Brand Identity",min:2000,max:6000,price:4000,usage:0},
       {id:uid(),category:"إضافات وخدمات أخرى",nameAr:"تعديل إضافي بعد الاتفاق",nameEn:"Additional revision",min:30,max:50,price:40,usage:0}
     ],
-    quotations: []
+    quotations: [],
+    settings: defaultSettings()
   };
 }
 
 let db = null;
 let draft = null;
+let dbLoadOk = true;   // false = البيانات ما انقرت صح، نمنع الحفظ عشان ما نمسح شي
 
 function newDraft(){
-  return { clientName:'', date: todayISO(), rush:false, items: [], notes: DEFAULT_NOTES };
+  return {
+    docType:'QT', clientName:'', clientPhone:'', clientVat:'', date: todayISO(),
+    rush:false, vat: db && db.settings ? !!db.settings.vatDefault : true,
+    discountType:'pct', discountValue:0, items: [], notes: DEFAULT_NOTES
+  };
 }
 
-/* Storage layer: uses Claude's artifact storage when available (inside claude.ai),
-   and falls back to the browser's localStorage when the file is opened directly
-   (double-clicked / hosted anywhere else), so the app always saves data. */
 const hasClaudeStorage = () => (typeof window!=='undefined' && window.storage && typeof window.storage.get==='function');
 
+/* يرجّع {ok, text}: ok=false يعني صار خطأ في القراءة (مو بس إن البيانات فاضية) */
 async function storageGet(key){
   if(REMOTE.url){
     try{
-      const res = await fetch(`${REMOTE.url}?token=${encodeURIComponent(REMOTE.token)}`, { method:'GET' });
+      const res = await fetch(`${REMOTE.url}?token=${encodeURIComponent(REMOTE.token)}`, { method:'GET', cache:'no-store' });
       const text = await res.text();
-      if(text) return text;
-    }catch(e){ console.error('remote load failed, using local copy', e); }
+      if(res.ok){
+        const t = text.trim();
+        if(t.startsWith('{')) return {ok:true, text:t, source:'remote'};
+        if(t === '' || t === 'null') return {ok:true, text:null, source:'remote'};
+      }
+      console.error('remote returned unexpected response', res.status, text.slice(0,200));
+    }catch(e){ console.error('remote load failed', e); }
+    // السحابة فشلت: نقرأ النسخة المحلية للعرض فقط
+    let local = null;
+    try{ local = localStorage.getItem(key); }catch(e){}
+    return {ok:false, text:local, source:'local-fallback'};
   }
   if(hasClaudeStorage()){
-    try{ const res = await window.storage.get(key, false); return res ? res.value : null; }
-    catch(e){ return null; }
+    try{ const res = await window.storage.get(key, false); return {ok:true, text: res ? res.value : null, source:'claude'}; }
+    catch(e){ return {ok:true, text:null, source:'claude'}; }
   }
-  try{ return localStorage.getItem(key); }catch(e){ return null; }
+  try{ return {ok:true, text:localStorage.getItem(key), source:'local'}; }catch(e){ return {ok:true, text:null, source:'local'}; }
 }
 
 async function storageSet(key, value){
@@ -444,21 +594,83 @@ async function storageSet(key, value){
   return remoteOk;
 }
 
+function normalizeDB(d){
+  if(!Array.isArray(d.categories) || !d.categories.length) d.categories = DEFAULT_CATEGORIES.slice();
+  if(!Array.isArray(d.catalog)) d.catalog = defaultDB().catalog;
+  if(!Array.isArray(d.quotations)) d.quotations = [];
+  d.settings = Object.assign(defaultSettings(), d.settings||{});
+  d.settings.counters = Object.assign({QT:0, INV:0}, d.settings.counters||{});
+  // ترحيل: نعطي العروض القديمة أرقام متسلسلة حسب تاريخ إنشائها
+  const old = d.quotations.filter(q=>!q.number).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+  old.forEach(q=>{
+    q.docType = q.docType || 'QT';
+    d.settings.counters[q.docType] = (d.settings.counters[q.docType]||0) + 1;
+    q.number = formatNumber(d.settings, q.docType, d.settings.counters[q.docType], q.date);
+    if(q.vatAmount === undefined){ q.vat=false; q.vatAmount=0; q.discountAmount=0; q.net = q.total; }
+  });
+  return d;
+}
+
+/* returns {migrated} so init knows whether it must save */
 async function loadDB(){
-  const raw = await storageGet(STORAGE_KEY);
-  try{ db = raw ? JSON.parse(raw) : defaultDB(); }
-  catch(e){ db = defaultDB(); }
-  if(!db.categories) db.categories = ["تصاميم الأكواب","تصاميم التغليف","الهوية البصرية","إضافات وخدمات أخرى"];
-  if(!Array.isArray(db.catalog)) db.catalog = defaultDB().catalog;
-  if(!Array.isArray(db.quotations)) db.quotations = [];
+  const r = await storageGet(STORAGE_KEY);
+  dbLoadOk = r.ok;
+  let parsed = null;
+  if(r.text){
+    try{ parsed = JSON.parse(r.text); }catch(e){ parsed = null; dbLoadOk = false; console.error('bad JSON in storage', e); }
+  }
+  const isNew = !parsed;
+  const before = parsed ? JSON.stringify(parsed) : '';
+  db = normalizeDB(parsed || defaultDB());
   draft = newDraft();
+  return { isNew, changed: !isNew && JSON.stringify(db)!==before, source:r.source };
+}
+
+/* نعيد قراءة أحدث نسخة قبل إصدار رقم جديد (لو النظام مفتوح على أكثر من جهاز) */
+async function refreshDB(){
+  const r = await storageGet(STORAGE_KEY);
+  if(!r.ok || !r.text) return;
+  try{ db = normalizeDB(JSON.parse(r.text)); dbLoadOk = true; }catch(e){}
 }
 
 async function saveDB(){
+  if(!dbLoadOk){
+    alert('ما قدرت أقرأ البيانات من التخزين السحابي، فوقفت الحفظ عشان ما تنمسح بياناتك. حدّثي الصفحة وجربي مرة ثانية.');
+    return false;
+  }
   await storageSet(STORAGE_KEY, JSON.stringify(db));
+  return true;
 }
 
-function money(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0}) + ' ر.س'; }
+function money(n){
+  const v = r2(n);
+  const hasFrac = Math.abs(v % 1) > 0.001;
+  return v.toLocaleString('en-US',{minimumFractionDigits:hasFrac?2:0, maximumFractionDigits:2}) + ' ر.س';
+}
+
+function formatNumber(settings, type, n, dateISO){
+  const prefix = type==='INV' ? (settings.invPrefix||'INV') : (settings.qtPrefix||'QT');
+  const year = (dateISO||todayISO()).slice(0,4);
+  return `${prefix}-${year}-${String(n).padStart(4,'0')}`;
+}
+function peekNextNumber(type){
+  return formatNumber(db.settings, type, (db.settings.counters[type]||0)+1, draft.date);
+}
+
+/* ------- الحسبة: المجموع ← +استعجال ← −خصم ← +ضريبة ------- */
+function calc(d){
+  const subtotal = r2(d.items.reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.price)||0),0));
+  const rushAmount = d.rush ? r2(subtotal*0.5) : 0;
+  const gross = r2(subtotal + rushAmount);
+  const dv = Math.max(0, Number(d.discountValue)||0);
+  let discountAmount = d.discountType==='amt' ? dv : gross*Math.min(dv,100)/100;
+  discountAmount = r2(Math.min(discountAmount, gross));
+  const net = r2(gross - discountAmount);
+  const vatRate = Number(db.settings.vatRate)||0;
+  const vatAmount = d.vat ? r2(net*vatRate/100) : 0;
+  const total = r2(net + vatAmount);
+  return { subtotal, rushAmount, gross, discountAmount, net, vatRate, vatAmount, total };
+}
 
 /* ---------------- TABS ---------------- */
 document.querySelectorAll('.tab').forEach(btn=>{
@@ -469,25 +681,42 @@ document.querySelectorAll('.tab').forEach(btn=>{
     document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
     if(btn.dataset.tab==='history') renderHistory();
     if(btn.dataset.tab==='catalog') renderCatalogTab();
+    if(btn.dataset.tab==='settings') fillSettings();
+    if(btn.dataset.tab==='new') renderDocType();
   });
 });
 
-/* ---------------- NEW QUOTATION RENDER ---------------- */
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
 function categorySelectOptions(selectEl, selectedVal){
   selectEl.innerHTML = db.categories.map(c=>`<option value="${escapeHtml(c)}" ${c===selectedVal?'selected':''}>${escapeHtml(c)}</option>`).join('');
 }
 
-function escapeHtml(s){
-  return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+/* ---------------- DOC TYPE ---------------- */
+function renderDocType(){
+  document.querySelectorAll('#docTypeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.type===draft.docType));
+  const label = draft.docType==='INV' ? 'فاتورة' : 'عرض السعر';
+  document.getElementById('nextNumberNote').innerHTML = `رقم ${label} القادم: <span class="num-tag">${escapeHtml(peekNextNumber(draft.docType))}</span>`;
+  document.getElementById('saveQuoteBtn').textContent = draft.docType==='INV' ? 'حفظ وإصدار الفاتورة' : 'حفظ وإصدار العرض';
 }
+document.querySelectorAll('#docTypeSeg button').forEach(b=>b.addEventListener('click', ()=>{
+  draft.docType = b.dataset.type;
+  if(draft.docType==='INV' && !db.settings.vatNumber && draft.vat){
+    showMsg('new-msg','تنبيه: ما فيه رقم ضريبي في الإعدادات. الفاتورة الضريبية تحتاج رقمك الضريبي.','error');
+  }
+  renderDocType();
+}));
 
+/* ---------------- NEW QUOTATION RENDER ---------------- */
 function renderServiceSelector(){
   const wrap = document.getElementById('serviceSelector');
   const byCat = {};
   db.categories.forEach(c=>byCat[c]=[]);
   db.catalog.forEach(item=>{ (byCat[item.category] = byCat[item.category]||[]).push(item); });
   let html = '';
-  db.categories.forEach(cat=>{
+  Object.keys(byCat).forEach(cat=>{
     const items = byCat[cat]||[];
     if(!items.length) return;
     items.sort((a,b)=>(b.usage||0)-(a.usage||0));
@@ -524,23 +753,25 @@ function renderSelectedList(){
     wrap.innerHTML = draft.items.map((it,idx)=>`
       <div class="selected-item">
         <div class="nm">${escapeHtml(it.nameAr)}<div class="sub">${it.nameEn?escapeHtml(it.nameEn):''}</div></div>
-        <input type="number" min="1" class="qty-input" value="${it.qty}" data-idx="${idx}" data-field="qty">
-        <input type="number" min="0" class="price-input" value="${it.price}" data-idx="${idx}" data-field="price">
-        <div class="subtotal-badge">${money(it.qty*it.price)}</div>
+        <input type="number" min="1" class="qty-input" value="${it.qty}" data-idx="${idx}" data-field="qty" title="الكمية">
+        <input type="number" min="0" class="price-input" value="${it.price}" data-idx="${idx}" data-field="price" title="سعر الوحدة">
+        <div class="subtotal-badge" data-sub="${idx}">${money(it.qty*it.price)}</div>
         <button class="btn btn-danger btn-sm" data-remove="${idx}">حذف</button>
       </div>
     `).join('');
     wrap.querySelectorAll('input[data-field]').forEach(inp=>{
+      // نحدّث الأرقام بدون إعادة رسم القائمة عشان ما يطير المؤشر من الخانة
       inp.addEventListener('input', ()=>{
         const idx = +inp.dataset.idx, field = inp.dataset.field;
         draft.items[idx][field] = Math.max(field==='qty'?1:0, Number(inp.value)||0);
-        renderSelectedList();
+        const it = draft.items[idx];
+        wrap.querySelector(`[data-sub="${idx}"]`).textContent = money(it.qty*it.price);
+        updateTotal();
       });
     });
     wrap.querySelectorAll('[data-remove]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
-        const idx = +btn.dataset.remove;
-        draft.items.splice(idx,1);
+        draft.items.splice(+btn.dataset.remove,1);
         renderServiceSelector();
         renderSelectedList();
       });
@@ -549,17 +780,34 @@ function renderSelectedList(){
   updateTotal();
 }
 
-function computeSubtotal(items){ return items.reduce((s,i)=>s+i.qty*i.price,0); }
-
 function updateTotal(){
-  const subtotal = computeSubtotal(draft.items);
-  const rushAmount = draft.rush ? subtotal*0.5 : 0;
-  document.getElementById('totalDisplay').textContent = money(subtotal+rushAmount);
+  const c = calc(draft);
+  document.getElementById('vatLabel').textContent = `ضريبة القيمة المضافة ${c.vatRate}%`;
+  let rows = `<div>المجموع</div><div>${money(c.subtotal)}</div>`;
+  if(c.rushAmount) rows += `<div>رسوم الاستعجال (+50%)</div><div>${money(c.rushAmount)}</div>`;
+  if(c.discountAmount) rows += `<div class="neg">الخصم${draft.discountType==='pct'?` (${Number(draft.discountValue)}%)`:''}</div><div class="neg">− ${money(c.discountAmount)}</div>`;
+  if(draft.vat){
+    rows += `<div>الإجمالي قبل الضريبة</div><div>${money(c.net)}</div>`;
+    rows += `<div>ضريبة القيمة المضافة ${c.vatRate}%</div><div>${money(c.vatAmount)}</div>`;
+  }
+  rows += `<div class="sep"></div><div class="big">${draft.vat?'الإجمالي شامل الضريبة':'الإجمالي'}</div><div class="big">${money(c.total)}</div>`;
+  document.getElementById('breakdown').innerHTML = rows;
+  document.getElementById('totalDisplay').textContent = money(c.total);
+  document.getElementById('totalLabel').textContent = draft.vat ? 'الإجمالي شامل الضريبة' : 'الإجمالي الكلي';
+  const mini = [];
+  if(c.discountAmount) mini.push(`خصم ${money(c.discountAmount)}`);
+  if(c.vatAmount) mini.push(`ضريبة ${money(c.vatAmount)}`);
+  document.getElementById('totalMini').textContent = mini.join(' • ');
 }
 
 document.getElementById('rushCheck').addEventListener('change', (e)=>{ draft.rush = e.target.checked; updateTotal(); });
+document.getElementById('vatCheck').addEventListener('change', (e)=>{ draft.vat = e.target.checked; updateTotal(); });
+document.getElementById('discValue').addEventListener('input', (e)=>{ draft.discountValue = Math.max(0, Number(e.target.value)||0); updateTotal(); });
+document.getElementById('discType').addEventListener('change', (e)=>{ draft.discountType = e.target.value; updateTotal(); });
 document.getElementById('clientName').addEventListener('input', e=> draft.clientName = e.target.value);
-document.getElementById('quoteDate').addEventListener('input', e=> draft.date = e.target.value);
+document.getElementById('clientPhone').addEventListener('input', e=> draft.clientPhone = e.target.value);
+document.getElementById('clientVat').addEventListener('input', e=> draft.clientVat = e.target.value);
+document.getElementById('quoteDate').addEventListener('input', e=> { draft.date = e.target.value; renderDocType(); });
 
 document.getElementById('showAddServiceBtn').addEventListener('click', ()=>{
   const form = document.getElementById('quickAddForm');
@@ -579,9 +827,7 @@ document.getElementById('qa_confirm').addEventListener('click', async ()=>{
   db.catalog.push(newItem);
   await saveDB();
   draft.items.push({catalogId:newItem.id, nameAr, nameEn, qty:1, price});
-  document.getElementById('qa_nameAr').value='';
-  document.getElementById('qa_nameEn').value='';
-  document.getElementById('qa_price').value='';
+  ['qa_nameAr','qa_nameEn','qa_price'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('quickAddForm').style.display='none';
   renderServiceSelector();
   renderSelectedList();
@@ -591,75 +837,161 @@ document.getElementById('qa_confirm').addEventListener('click', async ()=>{
 function showMsg(elId, text, type){
   const el = document.getElementById(elId);
   el.innerHTML = `<div class="msg msg-${type}">${escapeHtml(text)}</div>`;
-  setTimeout(()=>{ el.innerHTML=''; }, 3500);
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.innerHTML=''; }, 4500);
 }
 
 document.getElementById('notesArea').addEventListener('input', e=> draft.notes = e.target.value);
 
+/* إصدار مستند جديد برقم متسلسل */
+async function issueDocument(base){
+  await refreshDB();
+  const type = base.docType;
+  db.settings.counters[type] = (db.settings.counters[type]||0) + 1;
+  const doc = Object.assign({}, base, {
+    id: uid(),
+    number: formatNumber(db.settings, type, db.settings.counters[type], base.date),
+    seller: {
+      name: db.settings.businessName, vatNumber: db.settings.vatNumber, cr: db.settings.cr,
+      phone: db.settings.phone, address: db.settings.address, contact: db.settings.contact,
+      footer: db.settings.footer, validityDays: db.settings.validityDays
+    },
+    createdAt: new Date().toISOString()
+  });
+  db.quotations.unshift(doc);
+  return doc;
+}
+
 document.getElementById('saveQuoteBtn').addEventListener('click', async ()=>{
   if(!draft.clientName.trim()){ showMsg('new-msg','يرجى إدخال اسم العميل','error'); return; }
   if(!draft.items.length){ showMsg('new-msg','يرجى اختيار خدمة واحدة على الأقل','error'); return; }
-  const subtotal = computeSubtotal(draft.items);
-  const rushAmount = draft.rush ? subtotal*0.5 : 0;
-  const quotation = {
-    id: uid(),
-    clientName: draft.clientName.trim(),
-    date: draft.date || todayISO(),
-    items: draft.items.map(i=>({...i})),
-    rush: draft.rush,
-    notes: draft.notes,
-    subtotal, rushAmount, total: subtotal+rushAmount,
-    createdAt: new Date().toISOString()
-  };
-  db.quotations.unshift(quotation);
-  // bump usage counters
-  draft.items.forEach(it=>{
-    const cat = db.catalog.find(c=>c.id===it.catalogId);
-    if(cat) cat.usage = (cat.usage||0)+1;
-  });
-  await saveDB();
-  openInvoice(quotation);
-  resetDraftUI();
+  const btn = document.getElementById('saveQuoteBtn');
+  btn.disabled = true; const t = btn.textContent; btn.textContent = 'جاري الحفظ...';
+  try{
+    const c = calc(draft);
+    const doc = await issueDocument({
+      docType: draft.docType,
+      clientName: draft.clientName.trim(),
+      clientPhone: draft.clientPhone.trim(),
+      clientVat: draft.clientVat.trim(),
+      date: draft.date || todayISO(),
+      items: draft.items.map(i=>({...i})),
+      rush: draft.rush, vat: draft.vat,
+      discountType: draft.discountType, discountValue: Number(draft.discountValue)||0,
+      notes: draft.notes,
+      ...c
+    });
+    draft.items.forEach(it=>{
+      const cat = db.catalog.find(x=>x.id===it.catalogId);
+      if(cat) cat.usage = (cat.usage||0)+1;
+    });
+    const ok = await saveDB();
+    if(ok===false){ db.quotations.shift(); db.settings.counters[doc.docType]--; return; }
+    openInvoice(doc);
+    resetDraftUI();
+  }finally{
+    btn.disabled = false; btn.textContent = t; renderDocType();
+  }
 });
 
-function resetDraftUI(){
-  draft = newDraft();
-  document.getElementById('clientName').value='';
+function applyDraftToUI(){
+  document.getElementById('clientName').value = draft.clientName;
+  document.getElementById('clientPhone').value = draft.clientPhone||'';
+  document.getElementById('clientVat').value = draft.clientVat||'';
   document.getElementById('quoteDate').value = draft.date;
-  document.getElementById('rushCheck').checked=false;
+  document.getElementById('rushCheck').checked = !!draft.rush;
+  document.getElementById('vatCheck').checked = !!draft.vat;
+  document.getElementById('discValue').value = draft.discountValue || '';
+  document.getElementById('discType').value = draft.discountType || 'pct';
   document.getElementById('notesArea').value = draft.notes;
+  renderDocType();
   renderServiceSelector();
   renderSelectedList();
+}
+function resetDraftUI(){ draft = newDraft(); applyDraftToUI(); }
+
+/* ---------------- ZATCA QR (المرحلة الأولى — TLV Base64) ---------------- */
+function zatcaTLV(fields){
+  const enc = new TextEncoder();
+  const bytes = [];
+  fields.forEach((val,i)=>{
+    const v = enc.encode(String(val));
+    bytes.push(i+1, v.length, ...v);
+  });
+  let bin = ''; bytes.forEach(b=> bin += String.fromCharCode(b));
+  return btoa(bin);
 }
 
 /* ---------------- INVOICE PREVIEW ---------------- */
 function invoiceHTML(q){
-  const rows = q.items.map(it=>`
+  const s = q.seller || db.settings;
+  const isInv = q.docType==='INV';
+  const brand = String(s.name || s.businessName || 'Draw دروو');
+  const brandParts = brand.split(' ');
+  const brandHTML = brandParts.length>1 ? `${escapeHtml(brandParts[0])} <span>${escapeHtml(brandParts.slice(1).join(' '))}</span>` : escapeHtml(brand);
+  const sellerLines = [
+    s.vatNumber ? `الرقم الضريبي: <b dir="ltr">${escapeHtml(s.vatNumber)}</b>` : '',
+    s.cr ? `السجل التجاري: ${escapeHtml(s.cr)}` : '',
+    [s.phone, s.contact].filter(Boolean).map(escapeHtml).join(' • '),
+    s.address ? escapeHtml(s.address) : ''
+  ].filter(Boolean).join('<br>');
+
+  const rows = q.items.map((it,i)=>`
     <tr>
+      <td>${i+1}</td>
       <td class="name">${escapeHtml(it.nameAr)}${it.nameEn?`<span class="en">${escapeHtml(it.nameEn)}</span>`:''}</td>
       <td style="text-align:center;">${it.qty}</td>
       <td style="text-align:center;">${money(it.price)}</td>
       <td style="text-align:center;font-weight:700;">${money(it.qty*it.price)}</td>
     </tr>`).join('');
-  const rushRow = q.rush ? `<tr><td class="name">رسوم الاستعجال (+50%)</td><td colspan="3" style="text-align:center;font-weight:700;">${money(q.rushAmount)}</td></tr>` : '';
+
+  const vatRate = q.vatRate ?? (Number(db.settings.vatRate)||15);
+  let sum = `<tr><td>المجموع</td><td>${money(q.subtotal)}</td></tr>`;
+  if(q.rush) sum += `<tr><td>رسوم الاستعجال (+50%)</td><td>${money(q.rushAmount)}</td></tr>`;
+  if(q.discountAmount) sum += `<tr class="neg"><td>الخصم${q.discountType==='pct'?` (${q.discountValue}%)`:''}</td><td>− ${money(q.discountAmount)}</td></tr>`;
+  if(q.vat){
+    sum += `<tr><td>الإجمالي قبل الضريبة</td><td>${money(q.net)}</td></tr>`;
+    sum += `<tr><td>ضريبة القيمة المضافة ${vatRate}%</td><td>${money(q.vatAmount)}</td></tr>`;
+  }
+  sum += `<tr class="grand"><td>${q.vat?'الإجمالي شامل الضريبة':'الإجمالي'}</td><td>${money(q.total)}</td></tr>`;
+
+  const showQR = isInv && q.vat && s.vatNumber;
+  const validity = (!isInv && (s.validityDays||0)>0) ? `<br>صالح لمدة: ${s.validityDays} يوم` : '';
+  const clientLines = [
+    `<b>العميل</b>${escapeHtml(q.clientName)}`,
+    q.clientPhone ? `الجوال: <span dir="ltr">${escapeHtml(q.clientPhone)}</span>` : '',
+    q.clientVat ? `الرقم الضريبي: <span dir="ltr">${escapeHtml(q.clientVat)}</span>` : ''
+  ].filter(Boolean).join('<br>');
   const notesRows = (q.notes||'').split('\n').filter(Boolean).map(n=>`<div class="inv-note"><span class="dot">●</span><span>${escapeHtml(n)}</span></div>`).join('');
+
   return `
-    <div class="inv-header">Draw دروو</div>
-    <div class="inv-body">
-      <div class="inv-title"><h1>عرض سعر فني</h1><div class="sub">QUOTATION</div></div>
-      <div class="inv-meta">
-        <div>التاريخ: ${fmtDate(q.date)}</div>
-        <div>اسم العميل: ${escapeHtml(q.clientName)}</div>
+    <div class="inv-top">
+      <div>
+        <div class="inv-brand">${brandHTML}</div>
+        ${sellerLines?`<div class="inv-seller">${sellerLines}</div>`:''}
       </div>
-      <table class="inv-table">
-        <thead><tr><th style="text-align:right;">الخدمة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
-        <tbody>${rows}${rushRow}</tbody>
-      </table>
-      <div class="inv-total"><div>الإجمالي الكلي</div><div>${money(q.total)}</div></div>
-      <div class="inv-notes-title">الشروط والملاحظات</div>
-      ${notesRows}
+      <div class="inv-doc">
+        <div class="t">${isInv?(q.vat?'فاتورة ضريبية':'فاتورة'):'عرض سعر'}</div>
+        <div class="te">${isInv?(q.vat?'TAX INVOICE':'INVOICE'):'QUOTATION'}</div>
+        <div class="no">${escapeHtml(q.number||'')}</div>
+      </div>
     </div>
-    <div class="inv-footer">شكراً لثقتكم بنا</div>
+    <div class="inv-info">
+      <div class="box">${clientLines}</div>
+      <div class="box"><b>تفاصيل المستند</b>التاريخ: ${fmtDate(q.date)}${validity}${q.refNumber?`<br>مرجع عرض السعر: <span dir="ltr">${escapeHtml(q.refNumber)}</span>`:''}</div>
+    </div>
+    <div class="inv-body">
+      <table class="inv-table">
+        <thead><tr><th>#</th><th style="text-align:right;">الخدمة</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="inv-sum">
+        <div class="left">${showQR?`<div class="inv-qr" id="invQR"></div>`:''}</div>
+        <table>${sum}</table>
+      </div>
+      ${notesRows?`<div class="inv-notes-title">الشروط والملاحظات</div>${notesRows}`:''}
+    </div>
+    <div class="inv-footer">${escapeHtml(s.footer || 'شكراً لثقتكم بنا')}</div>
   `;
 }
 
@@ -668,6 +1000,13 @@ let currentInvoiceQuote = null;
 function openInvoice(q){
   currentInvoiceQuote = q;
   document.getElementById('invoice-print').innerHTML = invoiceHTML(q);
+  const qrEl = document.getElementById('invQR');
+  if(qrEl && typeof QRCode!=='undefined'){
+    const s = q.seller || db.settings;
+    const ts = new Date(q.createdAt || Date.now()).toISOString().replace(/\.\d{3}Z$/,'Z');
+    const data = zatcaTLV([s.name||s.businessName, s.vatNumber, ts, r2(q.total).toFixed(2), r2(q.vatAmount).toFixed(2)]);
+    new QRCode(qrEl, { text:data, width:220, height:220, correctLevel: QRCode.CorrectLevel.M });
+  }
   document.getElementById('invoiceOverlay').classList.add('active');
 }
 document.getElementById('closeInvoiceBtn').addEventListener('click', ()=>{
@@ -699,15 +1038,10 @@ document.getElementById('downloadPdfBtn').addEventListener('click', async ()=>{
     let canvas;
     try{
       canvas = await html2canvas(el, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        width: Math.round(210 * 96 / 25.4),
-        height: Math.round(297 * 96 / 25.4),
-        windowWidth: Math.round(210 * 96 / 25.4),
-        windowHeight: Math.round(297 * 96 / 25.4),
-        scrollX: 0,
-        scrollY: 0
+        scale: 2, backgroundColor: '#ffffff', useCORS: true,
+        width: Math.round(210 * 96 / 25.4), height: Math.round(297 * 96 / 25.4),
+        windowWidth: Math.round(210 * 96 / 25.4), windowHeight: Math.round(297 * 96 / 25.4),
+        scrollX: 0, scrollY: 0
       });
     }finally{
       if(oldStyle === null) el.removeAttribute('style');
@@ -715,16 +1049,12 @@ document.getElementById('downloadPdfBtn').addEventListener('click', async ()=>{
     }
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4'
-    });
-    const pageWidth = 210;
-    const pageHeight = 297;
-    pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight);
-    const clientSafe = (currentInvoiceQuote?.clientName || 'عرض_سعر').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,'').trim() || 'عرض_سعر';
-    pdf.save(`عرض سعر - ${clientSafe}.pdf`);
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
+    const q = currentInvoiceQuote || {};
+    const clientSafe = (q.clientName || '').replace(/[^؀-ۿa-zA-Z0-9 ]/g,'').trim();
+    const kind = q.docType==='INV' ? 'فاتورة' : 'عرض سعر';
+    pdf.save(`${q.number||kind} - ${kind}${clientSafe?' - '+clientSafe:''}.pdf`);
   }catch(e){
     console.error(e);
     alert('صار خطأ أثناء إنشاء الملف. جرّبي زر "طباعة" كبديل.');
@@ -735,47 +1065,78 @@ document.getElementById('downloadPdfBtn').addEventListener('click', async ()=>{
 });
 
 /* ---------------- HISTORY ---------------- */
+let histFilter = 'all';
+document.querySelectorAll('#histFilter button').forEach(b=>b.addEventListener('click', ()=>{
+  histFilter = b.dataset.f;
+  document.querySelectorAll('#histFilter button').forEach(x=>x.classList.toggle('on', x===b));
+  renderHistory();
+}));
+
 function renderHistory(){
   const wrap = document.getElementById('historyList');
-  const q = (document.getElementById('searchClient').value||'').trim();
+  const q = (document.getElementById('searchClient').value||'').trim().toLowerCase();
   let list = db.quotations;
-  if(q) list = list.filter(x=>x.clientName.includes(q));
-  if(!list.length){ wrap.innerHTML = '<div class="empty">لا توجد عروض أسعار محفوظة بعد</div>'; return; }
-  wrap.innerHTML = list.map(item=>`
+  if(histFilter!=='all') list = list.filter(x=>(x.docType||'QT')===histFilter);
+  if(q) list = list.filter(x=>String(x.clientName||'').toLowerCase().includes(q) || String(x.number||'').toLowerCase().includes(q));
+  if(!list.length){ wrap.innerHTML = '<div class="empty">لا توجد مستندات محفوظة</div>'; return; }
+  wrap.innerHTML = list.map(item=>{
+    const isInv = item.docType==='INV';
+    return `
     <div class="hist-card">
       <div class="hist-info">
-        <div class="name">${escapeHtml(item.clientName)}</div>
-        <div class="meta">${fmtDate(item.date)} • ${item.items.length} خدمة • ${money(item.total)}</div>
+        <div class="name">${escapeHtml(item.clientName)}<span class="doc-badge ${isInv?'inv':'qt'}">${isInv?'فاتورة':'عرض سعر'}</span></div>
+        <div class="meta"><span class="num-tag">${escapeHtml(item.number||'')}</span> • ${fmtDate(item.date)} • ${item.items.length} خدمة • ${money(item.total)}${item.vat?' (شامل الضريبة)':''}${item.convertedTo?` • حُوّل لفاتورة <span class="num-tag">${escapeHtml(item.convertedTo)}</span>`:''}</div>
       </div>
       <div class="hist-actions">
         <button class="btn btn-ghost btn-sm" data-view="${item.id}">عرض / طباعة</button>
-        <button class="btn btn-ghost btn-sm" data-dup="${item.id}">نسخ كعرض جديد</button>
+        ${!isInv?`<button class="btn btn-primary btn-sm" data-conv="${item.id}">تحويل لفاتورة</button>`:''}
+        <button class="btn btn-ghost btn-sm" data-dup="${item.id}">نسخ كجديد</button>
         <button class="btn btn-danger btn-sm" data-del="${item.id}">حذف</button>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
   wrap.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click', ()=>{
     const q2 = db.quotations.find(x=>x.id===b.dataset.view);
     if(q2) openInvoice(q2);
   }));
   wrap.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', async ()=>{
-    if(!confirm('هل تريد حذف هذا العرض نهائياً؟')) return;
+    const it = db.quotations.find(x=>x.id===b.dataset.del);
+    const warn = it && it.docType==='INV' ? '\n\nتنبيه: حذف الفواتير يسبب فجوة في التسلسل. الأفضل تحتفظين فيها.' : '';
+    if(!confirm('هل تريد حذف هذا المستند نهائياً؟'+warn)) return;
     db.quotations = db.quotations.filter(x=>x.id!==b.dataset.del);
     await saveDB();
     renderHistory();
   }));
+  wrap.querySelectorAll('[data-conv]').forEach(b=>b.addEventListener('click', async ()=>{
+    const src = db.quotations.find(x=>x.id===b.dataset.conv);
+    if(!src) return;
+    if(src.convertedTo && !confirm(`هذا العرض حُوّل قبل لفاتورة ${src.convertedTo}. تبين تصدرين فاتورة ثانية؟`)) return;
+    if(!src.convertedTo && !confirm(`إصدار فاتورة من عرض السعر ${src.number}؟`)) return;
+    const d = {
+      docType:'INV', clientName:src.clientName, clientPhone:src.clientPhone||'', clientVat:src.clientVat||'',
+      date: todayISO(), items: src.items.map(i=>({...i})), rush:!!src.rush,
+      vat: src.vat ?? !!db.settings.vatDefault,
+      discountType: src.discountType||'pct', discountValue: src.discountValue||0, notes: src.notes
+    };
+    const doc = await issueDocument({ ...d, refNumber: src.number, ...calc(d) });
+    const srcNow = db.quotations.find(x=>x.id===src.id);
+    if(srcNow) srcNow.convertedTo = doc.number;
+    if(await saveDB()===false) return;
+    renderHistory();
+    openInvoice(doc);
+  }));
   wrap.querySelectorAll('[data-dup]').forEach(b=>b.addEventListener('click', ()=>{
     const src = db.quotations.find(x=>x.id===b.dataset.dup);
     if(!src) return;
-    draft = { clientName: src.clientName, date: todayISO(), rush: src.rush, items: src.items.map(i=>({...i})), notes: src.notes };
+    draft = {
+      docType: src.docType||'QT', clientName: src.clientName, clientPhone: src.clientPhone||'', clientVat: src.clientVat||'',
+      date: todayISO(), rush: !!src.rush, vat: src.vat ?? !!db.settings.vatDefault,
+      discountType: src.discountType||'pct', discountValue: src.discountValue||0,
+      items: src.items.map(i=>({...i})), notes: src.notes
+    };
     document.querySelector('.tab[data-tab="new"]').click();
-    document.getElementById('clientName').value = draft.clientName;
-    document.getElementById('quoteDate').value = draft.date;
-    document.getElementById('rushCheck').checked = draft.rush;
-    document.getElementById('notesArea').value = draft.notes;
-    renderServiceSelector();
-    renderSelectedList();
-    showMsg('new-msg','تم نسخ عرض سابق بتاريخ اليوم — عدّل ما تحتاج ثم احفظ','success');
+    applyDraftToUI();
+    showMsg('new-msg','تم نسخ مستند سابق بتاريخ اليوم — عدّلي ما تحتاجين ثم احفظي (بياخذ رقم جديد)','success');
   }));
 }
 document.getElementById('searchClient').addEventListener('input', renderHistory);
@@ -787,10 +1148,11 @@ function renderCatalogTab(){
   db.categories.forEach(c=>byCat[c]=[]);
   db.catalog.forEach(item=>{ (byCat[item.category]=byCat[item.category]||[]).push(item); });
   let html = '';
-  db.categories.forEach(cat=>{
+  Object.keys(byCat).forEach(cat=>{
     const items = byCat[cat]||[];
     html += `<div class="card"><h3>${escapeHtml(cat)}</h3>`;
     if(!items.length){ html += `<div class="empty">لا توجد خدمات في هذا التصنيف</div>`; }
+    else html += `<div class="cat-item-row" style="font-size:11.5px;color:var(--muted);padding-top:0;padding-bottom:0;"><div class="nm"></div><div class="rng">أقل</div><div class="rng">أعلى</div><div class="rng">افتراضي</div><div style="width:44px"></div></div>`;
     items.forEach(item=>{
       html += `<div class="cat-item-row">
         <div class="nm">${escapeHtml(item.nameAr)}<span class="usage-badge">استُخدم ${item.usage||0} مرة</span></div>
@@ -806,7 +1168,7 @@ function renderCatalogTab(){
   wrap.querySelectorAll('input[data-f]').forEach(inp=>{
     inp.addEventListener('change', async ()=>{
       const item = db.catalog.find(x=>x.id===inp.dataset.id);
-      if(item){ item[inp.dataset.f] = Number(inp.value)||0; await saveDB(); }
+      if(item){ item[inp.dataset.f] = Number(inp.value)||0; await saveDB(); renderServiceSelector(); }
     });
   });
   wrap.querySelectorAll('[data-catdel]').forEach(b=>b.addEventListener('click', async ()=>{
@@ -814,6 +1176,7 @@ function renderCatalogTab(){
     db.catalog = db.catalog.filter(x=>x.id!==b.dataset.catdel);
     await saveDB();
     renderCatalogTab();
+    renderServiceSelector();
   }));
   categorySelectOptions(document.getElementById('cat_category'));
 }
@@ -823,33 +1186,70 @@ document.getElementById('cat_addBtn').addEventListener('click', async ()=>{
   const nameEn = document.getElementById('cat_nameEn').value.trim();
   const newCategory = document.getElementById('cat_newCategory').value.trim();
   const category = newCategory || document.getElementById('cat_category').value;
-  const min = Number(document.getElementById('cat_min').value)||0;
-  const max = Number(document.getElementById('cat_max').value)||min;
-  const price = Number(document.getElementById('cat_default').value)|| min;
+  let min = Number(document.getElementById('cat_min').value)||0;
+  let max = Number(document.getElementById('cat_max').value)||min;
+  let price = Number(document.getElementById('cat_default').value)|| min;
   if(!nameAr || min<=0){ alert('يرجى إدخال اسم الخدمة والسعر'); return; }
+  if(max<min) [min,max] = [max,min];
+  if(price<min || price>max){ alert('السعر الافتراضي لازم يكون بين أقل سعر وأعلى سعر'); return; }
   if(newCategory && !db.categories.includes(newCategory)) db.categories.push(newCategory);
   db.catalog.push({id:uid(), category, nameAr, nameEn, min, max, price, usage:0});
   await saveDB();
   ['cat_nameAr','cat_nameEn','cat_newCategory','cat_min','cat_max','cat_default'].forEach(id=>document.getElementById(id).value='');
   renderCatalogTab();
+  renderServiceSelector();
+});
+
+/* ---------------- SETTINGS ---------------- */
+const SET_FIELDS = {
+  set_name:'businessName', set_vat:'vatNumber', set_cr:'cr', set_phone:'phone', set_address:'address',
+  set_contact:'contact', set_vatRate:'vatRate', set_validity:'validityDays',
+  set_qtPrefix:'qtPrefix', set_invPrefix:'invPrefix', set_footer:'footer'
+};
+function fillSettings(){
+  const s = db.settings;
+  Object.entries(SET_FIELDS).forEach(([id,k])=> document.getElementById(id).value = s[k] ?? '');
+  document.getElementById('set_vatDefault').value = s.vatDefault ? '1' : '0';
+  document.getElementById('set_qtCounter').value = s.counters.QT||0;
+  document.getElementById('set_invCounter').value = s.counters.INV||0;
+}
+document.getElementById('saveSettingsBtn').addEventListener('click', async ()=>{
+  const s = db.settings;
+  const vat = document.getElementById('set_vat').value.trim();
+  if(vat && !/^3\d{13}3$/.test(vat)){
+    showMsg('settings-msg','الرقم الضريبي السعودي يتكون من 15 رقم، يبدأ بـ 3 وينتهي بـ 3','error'); return;
+  }
+  Object.entries(SET_FIELDS).forEach(([id,k])=>{
+    const v = document.getElementById(id).value;
+    s[k] = (k==='vatRate'||k==='validityDays') ? (Number(v)||0) : v.trim();
+  });
+  s.qtPrefix = (s.qtPrefix||'QT').replace(/[^A-Za-z0-9]/g,'') || 'QT';
+  s.invPrefix = (s.invPrefix||'INV').replace(/[^A-Za-z0-9]/g,'') || 'INV';
+  s.vatDefault = document.getElementById('set_vatDefault').value==='1';
+  s.counters.QT = Math.max(0, parseInt(document.getElementById('set_qtCounter').value)||0);
+  s.counters.INV = Math.max(0, parseInt(document.getElementById('set_invCounter').value)||0);
+  if(await saveDB()!==false){
+    fillSettings();
+    showMsg('settings-msg','تم حفظ الإعدادات ✓','success');
+    if(!draft.items.length) draft.vat = s.vatDefault;
+    applyDraftToUI();
+  }
 });
 
 /* ---------------- INIT ---------------- */
 (async function init(){
-  await loadDB();
-  await saveDB();
+  const info = await loadDB();
   const statusEl = document.getElementById('storageStatus');
-  if(REMOTE.url){
-    statusEl.textContent = '☁️ متصل بالتخزين السحابي المشترك';
-  }else if(hasClaudeStorage()){
-    statusEl.textContent = 'يحفظ داخل Claude';
+  if(!dbLoadOk){
+    statusEl.textContent = '⚠️ تعذّر الاتصال بالسحابة — الحفظ موقوف مؤقتاً';
   }else{
-    statusEl.textContent = '💾 يحفظ محلياً على هذا الجهاز فقط';
+    // نحفظ فقط لو أول مرة أو احتجنا نرحّل بيانات قديمة (أرقام/إعدادات)
+    if(info.isNew || info.changed) await saveDB();
+    if(REMOTE.url) statusEl.textContent = '☁️ متصل بالتخزين السحابي المشترك';
+    else if(hasClaudeStorage()) statusEl.textContent = 'يحفظ داخل Claude';
+    else statusEl.textContent = '💾 يحفظ محلياً على هذا الجهاز فقط';
   }
-  document.getElementById('quoteDate').value = draft.date;
-  document.getElementById('notesArea').value = draft.notes;
-  renderServiceSelector();
-  renderSelectedList();
+  applyDraftToUI();
 })();
 </script>
 </body>
