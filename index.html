@@ -199,6 +199,37 @@
   .inv-qr{width:110px;height:110px;}
   .inv-qr img,.inv-qr canvas{width:110px!important;height:110px!important;}
   .inv-ref{font-size:11.5px;color:var(--muted);margin-bottom:10px;}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;}
+  .stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;}
+  .stat .v{font-size:20px;font-weight:800;color:var(--purple-800);}
+  .stat .k{font-size:12px;color:var(--muted);margin-top:2px;}
+  .stat.warn .v{color:var(--danger);}
+  .group-title{font-size:13.5px;font-weight:800;color:var(--purple-700);margin:18px 2px 8px;display:flex;align-items:center;gap:8px;}
+  .group-title .cnt{background:var(--purple-150);border-radius:20px;padding:0 8px;font-size:11.5px;}
+  .job{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px;border-inline-start:4px solid var(--purple-300);}
+  .job.late{border-inline-start-color:var(--danger);}
+  .job.soon{border-inline-start-color:var(--gold);}
+  .job.done{opacity:.7;border-inline-start-color:var(--success);}
+  .job-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;}
+  .job-head .name{font-weight:800;font-size:14.5px;}
+  .job-meta{font-size:12px;color:var(--muted);margin-top:3px;}
+  .job-ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;}
+  .job-ctrl label{font-size:11.5px;margin-bottom:3px;}
+  .job-ctrl input,.job-ctrl select{padding:7px 9px;font-size:13px;}
+  .job-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .st{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:2px 9px;}
+  .st-pending{background:#fbf1dc;color:#8a6a2e;}
+  .st-approved{background:#e3eefa;color:#2f5f8f;}
+  .st-progress{background:var(--purple-150);color:var(--purple-700);}
+  .st-delivered{background:#e5f2eb;color:var(--success);}
+  .st-rejected{background:var(--danger-bg);color:var(--danger);}
+  .pay-tag{font-size:11.5px;font-weight:700;}
+  .pay-tag.due{color:var(--danger);}
+  .pay-tag.ok{color:var(--success);}
+  .inv-pay{display:flex;gap:12px;margin-bottom:16px;}
+  .inv-pay .box{flex:1;border:1px solid var(--purple-150);border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.9;}
+  .inv-pay .box b{color:var(--purple-800);font-size:11.5px;display:block;}
+  .inv-pay .mono{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed;font-size:12.5px;letter-spacing:.5px;}
   @page{
     size:A4 portrait;
     margin:0;
@@ -278,6 +309,7 @@
 
   <div class="tabs">
     <button class="tab active" data-tab="new">عرض سعر جديد</button>
+    <button class="tab" data-tab="jobs">المتابعة والجدول</button>
     <button class="tab" data-tab="history">السجل والعملاء</button>
     <button class="tab" data-tab="catalog">الخدمات والأسعار</button>
     <button class="tab" data-tab="settings">الإعدادات</button>
@@ -305,6 +337,10 @@
         <div>
           <label>التاريخ</label>
           <input type="date" id="quoteDate">
+        </div>
+        <div>
+          <label>موعد التسليم المتوقع (اختياري)</label>
+          <input type="date" id="dueDate">
         </div>
       </div>
       <div class="row" style="margin-top:8px;">
@@ -377,6 +413,18 @@
     </div>
   </section>
 
+  <!-- JOBS TAB -->
+  <section class="tab-panel" id="tab-jobs">
+    <div class="stats" id="jobStats"></div>
+    <div class="seg" id="jobFilter" style="margin-bottom:6px;">
+      <button data-f="active" class="on">الشغل الحالي</button>
+      <button data-f="pending">بانتظار التعميد</button>
+      <button data-f="unpaid">مبالغ متبقية</button>
+      <button data-f="closed">المنتهي والمرفوض</button>
+    </div>
+    <div id="jobsList"></div>
+  </section>
+
   <!-- HISTORY TAB -->
   <section class="tab-panel" id="tab-history">
     <div class="card search-box">
@@ -426,6 +474,20 @@
         <div><label>العنوان / المدينة</label><input type="text" id="set_address"></div>
         <div><label>البريد أو حساب الإنستقرام</label><input type="text" id="set_contact"></div>
       </div>
+    </div>
+    <div class="card">
+      <h3>بيانات التحويل البنكي (تظهر على المستندات)</h3>
+      <div class="row">
+        <div><label>اسم البنك</label><input type="text" id="set_bank" placeholder="مثال: مصرف الراجحي"></div>
+        <div><label>اسم صاحب الحساب (اختياري)</label><input type="text" id="set_accName"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>رقم الآيبان</label><input type="text" id="set_iban" dir="ltr" placeholder="SA00 0000 0000 0000 0000 0000"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><label>الاسم القانوني المسجل في الضريبة (اختياري)</label><input type="text" id="set_legalName" placeholder="يظهر في الفاتورة الضريبية فقط"></div>
+      </div>
+      <div class="settings-note">لو تركتي الاسم القانوني فاضي، المستندات كلها تطلع باسم المنشأة اللي فوق فقط.</div>
     </div>
     <div class="card">
       <h3>الضريبة والترقيم</h3>
@@ -512,7 +574,8 @@ function defaultSettings(){
     businessName:'Draw دروو', vatNumber:'', cr:'', phone:'', address:'', contact:'',
     vatRate:15, vatDefault:true, validityDays:15,
     qtPrefix:'QT', invPrefix:'INV', counters:{QT:0, INV:0},
-    footer:'شكراً لثقتكم بنا'
+    footer:'شكراً لثقتكم بنا',
+    bank:'', accName:'', iban:'', legalName:''
   };
 }
 
@@ -544,7 +607,7 @@ function newDraft(){
   return {
     docType:'QT', clientName:'', clientPhone:'', clientVat:'', date: todayISO(),
     rush:false, vat: db && db.settings ? !!db.settings.vatDefault : true,
-    discountType:'pct', discountValue:0, items: [], notes: DEFAULT_NOTES
+    discountType:'pct', discountValue:0, items: [], notes: DEFAULT_NOTES, dueDate:''
   };
 }
 
@@ -600,6 +663,13 @@ function normalizeDB(d){
   if(!Array.isArray(d.quotations)) d.quotations = [];
   d.settings = Object.assign(defaultSettings(), d.settings||{});
   d.settings.counters = Object.assign({QT:0, INV:0}, d.settings.counters||{});
+  if(!d.settings._regFilled){
+    if(!d.settings.vatNumber) d.settings.vatNumber = '313014933200003';
+    if(!d.settings.cr) d.settings.cr = '7050132278';
+    if(!d.settings.address) d.settings.address = 'الرياض، حي الشهداء';
+    d.settings._regFilled = true;
+  }
+  d.quotations.forEach(q=>{ if(!q.status) q.status = q.docType==='INV' ? 'progress' : 'pending'; if(q.paid===undefined) q.paid = 0; });
   // ترحيل: نعطي العروض القديمة أرقام متسلسلة حسب تاريخ إنشائها
   const old = d.quotations.filter(q=>!q.number).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
   old.forEach(q=>{
@@ -680,6 +750,7 @@ document.querySelectorAll('.tab').forEach(btn=>{
     btn.classList.add('active');
     document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
     if(btn.dataset.tab==='history') renderHistory();
+    if(btn.dataset.tab==='jobs') renderJobs();
     if(btn.dataset.tab==='catalog') renderCatalogTab();
     if(btn.dataset.tab==='settings') fillSettings();
     if(btn.dataset.tab==='new') renderDocType();
@@ -808,6 +879,7 @@ document.getElementById('clientName').addEventListener('input', e=> draft.client
 document.getElementById('clientPhone').addEventListener('input', e=> draft.clientPhone = e.target.value);
 document.getElementById('clientVat').addEventListener('input', e=> draft.clientVat = e.target.value);
 document.getElementById('quoteDate').addEventListener('input', e=> { draft.date = e.target.value; renderDocType(); });
+document.getElementById('dueDate').addEventListener('input', e=> draft.dueDate = e.target.value);
 
 document.getElementById('showAddServiceBtn').addEventListener('click', ()=>{
   const form = document.getElementById('quickAddForm');
@@ -854,7 +926,8 @@ async function issueDocument(base){
     seller: {
       name: db.settings.businessName, vatNumber: db.settings.vatNumber, cr: db.settings.cr,
       phone: db.settings.phone, address: db.settings.address, contact: db.settings.contact,
-      footer: db.settings.footer, validityDays: db.settings.validityDays
+      footer: db.settings.footer, validityDays: db.settings.validityDays,
+      bank: db.settings.bank, accName: db.settings.accName, iban: db.settings.iban, legalName: db.settings.legalName
     },
     createdAt: new Date().toISOString()
   });
@@ -879,6 +952,9 @@ document.getElementById('saveQuoteBtn').addEventListener('click', async ()=>{
       rush: draft.rush, vat: draft.vat,
       discountType: draft.discountType, discountValue: Number(draft.discountValue)||0,
       notes: draft.notes,
+      dueDate: draft.dueDate||'',
+      status: draft.docType==='INV' ? 'progress' : 'pending',
+      paid: 0,
       ...c
     });
     draft.items.forEach(it=>{
@@ -899,6 +975,7 @@ function applyDraftToUI(){
   document.getElementById('clientPhone').value = draft.clientPhone||'';
   document.getElementById('clientVat').value = draft.clientVat||'';
   document.getElementById('quoteDate').value = draft.date;
+  document.getElementById('dueDate').value = draft.dueDate||'';
   document.getElementById('rushCheck').checked = !!draft.rush;
   document.getElementById('vatCheck').checked = !!draft.vat;
   document.getElementById('discValue').value = draft.discountValue || '';
@@ -930,6 +1007,7 @@ function invoiceHTML(q){
   const brandParts = brand.split(' ');
   const brandHTML = brandParts.length>1 ? `${escapeHtml(brandParts[0])} <span>${escapeHtml(brandParts.slice(1).join(' '))}</span>` : escapeHtml(brand);
   const sellerLines = [
+    (isInv && q.vat && s.legalName) ? escapeHtml(s.legalName) : '',
     s.vatNumber ? `الرقم الضريبي: <b dir="ltr">${escapeHtml(s.vatNumber)}</b>` : '',
     s.cr ? `السجل التجاري: ${escapeHtml(s.cr)}` : '',
     [s.phone, s.contact].filter(Boolean).map(escapeHtml).join(' • '),
@@ -962,6 +1040,9 @@ function invoiceHTML(q){
     q.clientPhone ? `الجوال: <span dir="ltr">${escapeHtml(q.clientPhone)}</span>` : '',
     q.clientVat ? `الرقم الضريبي: <span dir="ltr">${escapeHtml(q.clientVat)}</span>` : ''
   ].filter(Boolean).join('<br>');
+  const bankBox = (s.iban||s.bank) ? `<div class="box"><b>بيانات التحويل البنكي</b>${s.bank?escapeHtml(s.bank)+'<br>':''}${s.accName?escapeHtml(s.accName)+'<br>':''}${s.iban?`<span class="mono">${escapeHtml(formatIban(s.iban))}</span>`:''}</div>` : '';
+  const paid = Number(q.paid)||0;
+  const payBox = paid>0 ? `<div class="box"><b>حالة الدفع</b>المدفوع: ${money(paid)}<br>المتبقي: <b style="display:inline;color:${q.total-paid>0.009?'var(--danger)':'var(--success)'}">${money(Math.max(0,q.total-paid))}</b></div>` : '';
   const notesRows = (q.notes||'').split('\n').filter(Boolean).map(n=>`<div class="inv-note"><span class="dot">●</span><span>${escapeHtml(n)}</span></div>`).join('');
 
   return `
@@ -978,7 +1059,7 @@ function invoiceHTML(q){
     </div>
     <div class="inv-info">
       <div class="box">${clientLines}</div>
-      <div class="box"><b>تفاصيل المستند</b>التاريخ: ${fmtDate(q.date)}${validity}${q.refNumber?`<br>مرجع عرض السعر: <span dir="ltr">${escapeHtml(q.refNumber)}</span>`:''}</div>
+      <div class="box"><b>تفاصيل المستند</b>التاريخ: ${fmtDate(q.date)}${validity}${q.dueDate?`<br>موعد التسليم: ${fmtDate(q.dueDate)}`:''}${q.refNumber?`<br>مرجع عرض السعر: <span dir="ltr">${escapeHtml(q.refNumber)}</span>`:''}</div>
     </div>
     <div class="inv-body">
       <table class="inv-table">
@@ -989,6 +1070,7 @@ function invoiceHTML(q){
         <div class="left">${showQR?`<div class="inv-qr" id="invQR"></div>`:''}</div>
         <table>${sum}</table>
       </div>
+      ${(bankBox||payBox)?`<div class="inv-pay">${bankBox}${payBox}</div>`:''}
       ${notesRows?`<div class="inv-notes-title">الشروط والملاحظات</div>${notesRows}`:''}
     </div>
     <div class="inv-footer">${escapeHtml(s.footer || 'شكراً لثقتكم بنا')}</div>
@@ -1004,7 +1086,7 @@ function openInvoice(q){
   if(qrEl && typeof QRCode!=='undefined'){
     const s = q.seller || db.settings;
     const ts = new Date(q.createdAt || Date.now()).toISOString().replace(/\.\d{3}Z$/,'Z');
-    const data = zatcaTLV([s.name||s.businessName, s.vatNumber, ts, r2(q.total).toFixed(2), r2(q.vatAmount).toFixed(2)]);
+    const data = zatcaTLV([s.legalName||s.name||s.businessName, s.vatNumber, ts, r2(q.total).toFixed(2), r2(q.vatAmount).toFixed(2)]);
     new QRCode(qrEl, { text:data, width:220, height:220, correctLevel: QRCode.CorrectLevel.M });
   }
   document.getElementById('invoiceOverlay').classList.add('active');
@@ -1084,7 +1166,7 @@ function renderHistory(){
     return `
     <div class="hist-card">
       <div class="hist-info">
-        <div class="name">${escapeHtml(item.clientName)}<span class="doc-badge ${isInv?'inv':'qt'}">${isInv?'فاتورة':'عرض سعر'}</span></div>
+        <div class="name">${escapeHtml(item.clientName)}<span class="doc-badge ${isInv?'inv':'qt'}">${isInv?'فاتورة':'عرض سعر'}</span> <span class="st ${(STATUS[item.status]||STATUS.pending).cls}">${(STATUS[item.status]||STATUS.pending).ar}</span></div>
         <div class="meta"><span class="num-tag">${escapeHtml(item.number||'')}</span> • ${fmtDate(item.date)} • ${item.items.length} خدمة • ${money(item.total)}${item.vat?' (شامل الضريبة)':''}${item.convertedTo?` • حُوّل لفاتورة <span class="num-tag">${escapeHtml(item.convertedTo)}</span>`:''}</div>
       </div>
       <div class="hist-actions">
@@ -1118,9 +1200,9 @@ function renderHistory(){
       vat: src.vat ?? !!db.settings.vatDefault,
       discountType: src.discountType||'pct', discountValue: src.discountValue||0, notes: src.notes
     };
-    const doc = await issueDocument({ ...d, refNumber: src.number, ...calc(d) });
+    const doc = await issueDocument({ ...d, refNumber: src.number, dueDate: src.dueDate||'', status:'progress', paid: Number(src.paid)||0, ...calc(d) });
     const srcNow = db.quotations.find(x=>x.id===src.id);
-    if(srcNow) srcNow.convertedTo = doc.number;
+    if(srcNow){ srcNow.convertedTo = doc.number; srcNow.status = 'approved'; srcNow.approvedAt = srcNow.approvedAt || todayISO(); }
     if(await saveDB()===false) return;
     renderHistory();
     openInvoice(doc);
@@ -1132,7 +1214,7 @@ function renderHistory(){
       docType: src.docType||'QT', clientName: src.clientName, clientPhone: src.clientPhone||'', clientVat: src.clientVat||'',
       date: todayISO(), rush: !!src.rush, vat: src.vat ?? !!db.settings.vatDefault,
       discountType: src.discountType||'pct', discountValue: src.discountValue||0,
-      items: src.items.map(i=>({...i})), notes: src.notes
+      items: src.items.map(i=>({...i})), notes: src.notes, dueDate:''
     };
     document.querySelector('.tab[data-tab="new"]').click();
     applyDraftToUI();
@@ -1200,11 +1282,156 @@ document.getElementById('cat_addBtn').addEventListener('click', async ()=>{
   renderServiceSelector();
 });
 
+/* ---------------- JOBS / TRACKING ---------------- */
+const STATUS = {
+  pending:   {ar:'بانتظار التعميد', cls:'st-pending'},
+  approved:  {ar:'معتمد ✓',        cls:'st-approved'},
+  progress:  {ar:'قيد التنفيذ',     cls:'st-progress'},
+  delivered: {ar:'تم التسليم',      cls:'st-delivered'},
+  rejected:  {ar:'مرفوض',           cls:'st-rejected'}
+};
+let jobFilter = 'active';
+document.querySelectorAll('#jobFilter button').forEach(b=>b.addEventListener('click', ()=>{
+  jobFilter = b.dataset.f;
+  document.querySelectorAll('#jobFilter button').forEach(x=>x.classList.toggle('on', x===b));
+  renderJobs();
+}));
+
+function formatIban(i){ return String(i||'').replace(/\s+/g,'').replace(/(.{4})/g,'$1 ').trim(); }
+function daysUntil(iso){ if(!iso) return null; const t=new Date(todayISO()+'T00:00:00'), d=new Date(iso+'T00:00:00'); return Math.round((d-t)/86400000); }
+function remaining(q){ return Math.max(0, r2((q.total||0)-(Number(q.paid)||0))); }
+function isClosed(q){ return q.status==='rejected' || (q.status==='delivered' && remaining(q)<0.01); }
+/* عرض السعر اللي تحول لفاتورة: نتابع الفاتورة بداله عشان ما يتكرر */
+function trackable(){ return db.quotations.filter(q=>!(q.docType!=='INV' && q.convertedTo)); }
+
+function waLink(q){
+  let phone = String(q.clientPhone||'').replace(/\D/g,'');
+  if(phone.startsWith('05')) phone = '966'+phone.slice(1);
+  else if(phone.startsWith('5') && phone.length===9) phone = '966'+phone;
+  const kind = q.docType==='INV' ? 'الفاتورة' : 'عرض السعر';
+  let msg = `أهلاً ${q.clientName}، معك ${db.settings.businessName||''}.\n${kind} رقم ${q.number}\nالإجمالي: ${money(q.total)}`;
+  if(q.status==='pending') msg += `\nبانتظار تعميدكم للبدء 🌷`;
+  const rem = remaining(q);
+  if((Number(q.paid)||0)>0 && rem>0) msg += `\nالمتبقي: ${money(rem)}`;
+  if(db.settings.iban) msg += `\nالآيبان: ${formatIban(db.settings.iban)}${db.settings.bank?' ('+db.settings.bank+')':''}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+function calLink(q){
+  const d = q.dueDate.replace(/-/g,'');
+  const next = new Date(q.dueDate+'T00:00:00'); next.setDate(next.getDate()+1);
+  const d2 = `${next.getFullYear()}${String(next.getMonth()+1).padStart(2,'0')}${String(next.getDate()).padStart(2,'0')}`;
+  const details = q.items.map(i=>`• ${i.nameAr} × ${i.qty}`).join('\n') + `\n${q.number}${q.clientPhone?'\n'+q.clientPhone:''}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('تسليم: '+q.clientName)}&dates=${d}/${d2}&details=${encodeURIComponent(details)}`;
+}
+
+function renderJobs(){
+  const all = trackable();
+  const pending = all.filter(q=>q.status==='pending');
+  const active = all.filter(q=>['approved','progress'].includes(q.status));
+  const late = active.filter(q=>q.dueDate && daysUntil(q.dueDate)<0);
+  const unpaidList = all.filter(q=>q.status!=='rejected' && q.status!=='pending' && remaining(q)>0.009);
+  const unpaidSum = unpaidList.reduce((s,q)=>s+remaining(q),0);
+  document.getElementById('jobStats').innerHTML = `
+    <div class="stat"><div class="v">${pending.length}</div><div class="k">بانتظار التعميد</div></div>
+    <div class="stat"><div class="v">${active.length}</div><div class="k">شغل جاري</div></div>
+    <div class="stat ${late.length?'warn':''}"><div class="v">${late.length}</div><div class="k">متأخر عن الموعد</div></div>
+    <div class="stat ${unpaidSum>0?'warn':''}"><div class="v">${money(unpaidSum)}</div><div class="k">مبالغ لم تُحصّل</div></div>`;
+
+  let list;
+  if(jobFilter==='pending') list = pending;
+  else if(jobFilter==='unpaid') list = unpaidList;
+  else if(jobFilter==='closed') list = all.filter(isClosed);
+  else list = all.filter(q=>!isClosed(q) && q.status!=='pending');
+
+  const wrap = document.getElementById('jobsList');
+  if(!list.length){ wrap.innerHTML = '<div class="empty">ما فيه شي هنا 🎉</div>'; return; }
+
+  let html = '';
+  if(jobFilter==='active'){
+    const groups = [
+      ['⚠️ متأخر', list.filter(q=>q.dueDate && daysUntil(q.dueDate)<0)],
+      ['هذا الأسبوع', list.filter(q=>q.dueDate && daysUntil(q.dueDate)>=0 && daysUntil(q.dueDate)<=7)],
+      ['لاحقاً', list.filter(q=>q.dueDate && daysUntil(q.dueDate)>7)],
+      ['بدون موعد تسليم', list.filter(q=>!q.dueDate)]
+    ];
+    groups.forEach(([t,items])=>{
+      if(!items.length) return;
+      items.sort((a,b)=>String(a.dueDate||'9').localeCompare(String(b.dueDate||'9')));
+      html += `<div class="group-title">${t}<span class="cnt">${items.length}</span></div>` + items.map(jobCard).join('');
+    });
+  }else{
+    html = list.map(jobCard).join('');
+  }
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('[data-jf]').forEach(inp=>inp.addEventListener('change', async ()=>{
+    const q = db.quotations.find(x=>x.id===inp.dataset.id); if(!q) return;
+    const f = inp.dataset.jf;
+    if(f==='paid') q.paid = Math.max(0, Number(inp.value)||0);
+    else q[f] = inp.value;
+    if(f==='status' && inp.value==='approved' && !q.approvedAt) q.approvedAt = todayISO();
+    if(f==='status' && inp.value==='delivered') q.deliveredAt = todayISO();
+    await saveDB();
+    renderJobs();
+  }));
+  wrap.querySelectorAll('[data-jpay]').forEach(b=>b.addEventListener('click', async ()=>{
+    const q = db.quotations.find(x=>x.id===b.dataset.jpay); if(!q) return;
+    q.paid = b.dataset.mode==='half' ? r2(q.total/2) : q.total;
+    await saveDB(); renderJobs();
+  }));
+  wrap.querySelectorAll('[data-jview]').forEach(b=>b.addEventListener('click', ()=>{
+    const q = db.quotations.find(x=>x.id===b.dataset.jview); if(q) openInvoice(q);
+  }));
+  wrap.querySelectorAll('[data-jconv]').forEach(b=>b.addEventListener('click', ()=>{
+    document.querySelector('.tab[data-tab="history"]').click();
+    const btn = document.querySelector(`#historyList [data-conv="${b.dataset.jconv}"]`);
+    if(btn) btn.click();
+  }));
+}
+
+function jobCard(q){
+  const st = STATUS[q.status] || STATUS.pending;
+  const dleft = daysUntil(q.dueDate);
+  const done = q.status==='delivered' || q.status==='rejected';
+  const cls = done ? 'done' : (dleft!==null && dleft<0 ? 'late' : (dleft!==null && dleft<=2 ? 'soon' : ''));
+  let when = '';
+  if(q.dueDate && !done){
+    when = dleft<0 ? `متأخر ${-dleft} يوم` : dleft===0 ? 'التسليم اليوم' : dleft===1 ? 'التسليم بكرة' : `باقي ${dleft} يوم`;
+  }
+  const rem = remaining(q), paid = Number(q.paid)||0;
+  const payTag = q.status==='pending' || q.status==='rejected' ? '' :
+    rem<0.01 ? `<span class="pay-tag ok">مدفوع بالكامل ✓</span>` :
+    `<span class="pay-tag due">متبقي ${money(rem)}</span>`;
+  const opts = Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===q.status?'selected':''}>${v.ar}</option>`).join('');
+  const services = q.items.map(i=>escapeHtml(i.nameAr)+(i.qty>1?` ×${i.qty}`:'')).join('، ');
+  return `<div class="job ${cls}">
+    <div class="job-head">
+      <div><span class="name">${escapeHtml(q.clientName)}</span> <span class="st ${st.cls}">${st.ar}</span></div>
+      <div>${when?`<b style="font-size:12.5px;color:${cls==='late'?'var(--danger)':'var(--purple-700)'}">${when}</b> • `:''}${payTag}</div>
+    </div>
+    <div class="job-meta"><span class="num-tag">${escapeHtml(q.number)}</span> • ${money(q.total)} • ${services}${q.approvedAt?` • تعمّد ${fmtDate(q.approvedAt)}`:''}</div>
+    <div class="job-ctrl">
+      <div><label>الحالة</label><select data-jf="status" data-id="${q.id}">${opts}</select></div>
+      <div><label>موعد التسليم</label><input type="date" data-jf="dueDate" data-id="${q.id}" value="${q.dueDate||''}"></div>
+      <div><label>المدفوع (ر.س)</label><input type="number" min="0" data-jf="paid" data-id="${q.id}" value="${paid||''}" placeholder="0"></div>
+    </div>
+    <div class="job-actions">
+      <button class="btn btn-ghost btn-sm" data-jview="${q.id}">عرض المستند</button>
+      ${q.status!=='pending'&&q.status!=='rejected'&&rem>0.009&&paid<0.01?`<button class="btn btn-ghost btn-sm" data-jpay="${q.id}" data-mode="half">دفع العربون 50%</button>`:''}
+      ${q.status!=='pending'&&q.status!=='rejected'&&rem>0.009?`<button class="btn btn-ghost btn-sm" data-jpay="${q.id}" data-mode="full">تم الدفع كامل</button>`:''}
+      ${q.docType!=='INV'&&q.status==='approved'&&!q.convertedTo?`<button class="btn btn-primary btn-sm" data-jconv="${q.id}">إصدار فاتورة</button>`:''}
+      ${q.clientPhone?`<a class="btn btn-ghost btn-sm" style="text-decoration:none;" target="_blank" rel="noopener" href="${waLink(q)}">واتساب</a>`:''}
+      ${q.dueDate?`<a class="btn btn-ghost btn-sm" style="text-decoration:none;" target="_blank" rel="noopener" href="${calLink(q)}">إضافة للتقويم</a>`:''}
+    </div>
+  </div>`;
+}
+
 /* ---------------- SETTINGS ---------------- */
 const SET_FIELDS = {
   set_name:'businessName', set_vat:'vatNumber', set_cr:'cr', set_phone:'phone', set_address:'address',
   set_contact:'contact', set_vatRate:'vatRate', set_validity:'validityDays',
-  set_qtPrefix:'qtPrefix', set_invPrefix:'invPrefix', set_footer:'footer'
+  set_qtPrefix:'qtPrefix', set_invPrefix:'invPrefix', set_footer:'footer',
+  set_bank:'bank', set_accName:'accName', set_iban:'iban', set_legalName:'legalName'
 };
 function fillSettings(){
   const s = db.settings;
@@ -1223,6 +1450,8 @@ document.getElementById('saveSettingsBtn').addEventListener('click', async ()=>{
     const v = document.getElementById(id).value;
     s[k] = (k==='vatRate'||k==='validityDays') ? (Number(v)||0) : v.trim();
   });
+  s.iban = (s.iban||'').replace(/\s+/g,'').toUpperCase();
+  if(s.iban && !/^SA\d{22}$/.test(s.iban)){ showMsg('settings-msg','رقم الآيبان السعودي يبدأ بـ SA وبعده 22 رقم','error'); return; }
   s.qtPrefix = (s.qtPrefix||'QT').replace(/[^A-Za-z0-9]/g,'') || 'QT';
   s.invPrefix = (s.invPrefix||'INV').replace(/[^A-Za-z0-9]/g,'') || 'INV';
   s.vatDefault = document.getElementById('set_vatDefault').value==='1';
