@@ -409,7 +409,7 @@
         <div class="num" id="totalDisplay">0 ر.س</div>
         <div class="mini" id="totalMini"></div>
       </div>
-      <button class="btn btn-primary" id="saveQuoteBtn">حفظ وإصدار العرض</button>
+      <div style="display:flex;gap:8px;"><button class="btn btn-ghost" id="cancelEditBtn" style="display:none;">إلغاء التعديل</button><button class="btn btn-primary" id="saveQuoteBtn">حفظ وإصدار العرض</button></div>
     </div>
   </section>
 
@@ -767,7 +767,14 @@ function categorySelectOptions(selectEl, selectedVal){
 
 /* ---------------- DOC TYPE ---------------- */
 function renderDocType(){
-  document.querySelectorAll('#docTypeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.type===draft.docType));
+  const editing = draft.editingId ? db.quotations.find(x=>x.id===draft.editingId) : null;
+  document.querySelectorAll('#docTypeSeg button').forEach(b=>{ b.classList.toggle('on', b.dataset.type===draft.docType); b.disabled = !!editing; b.style.opacity = editing && b.dataset.type!==draft.docType ? '.4' : ''; });
+  document.getElementById('cancelEditBtn').style.display = editing ? '' : 'none';
+  if(editing){
+    document.getElementById('nextNumberNote').innerHTML = `✏️ تعديل عرض السعر <span class="num-tag">${escapeHtml(editing.number)}</span> — بيحتفظ بنفس الرقم`;
+    document.getElementById('saveQuoteBtn').textContent = 'حفظ التعديلات';
+    return;
+  }
   const label = draft.docType==='INV' ? 'فاتورة' : 'عرض السعر';
   document.getElementById('nextNumberNote').innerHTML = `رقم ${label} القادم: <span class="num-tag">${escapeHtml(peekNextNumber(draft.docType))}</span>`;
   document.getElementById('saveQuoteBtn').textContent = draft.docType==='INV' ? 'حفظ وإصدار الفاتورة' : 'حفظ وإصدار العرض';
@@ -942,6 +949,23 @@ document.getElementById('saveQuoteBtn').addEventListener('click', async ()=>{
   btn.disabled = true; const t = btn.textContent; btn.textContent = 'جاري الحفظ...';
   try{
     const c = calc(draft);
+    if(draft.editingId){
+      await refreshDB();
+      const q = db.quotations.find(x=>x.id===draft.editingId);
+      if(!q){ showMsg('new-msg','ما لقيت العرض الأصلي، يمكن انحذف','error'); return; }
+      Object.assign(q, {
+        clientName: draft.clientName.trim(), clientPhone: draft.clientPhone.trim(), clientVat: draft.clientVat.trim(),
+        date: draft.date || q.date, items: draft.items.map(i=>({...i})),
+        rush: draft.rush, vat: draft.vat, discountType: draft.discountType, discountValue: Number(draft.discountValue)||0,
+        notes: draft.notes, dueDate: draft.dueDate||'', updatedAt: new Date().toISOString(),
+        editCount: (q.editCount||0)+1, ...c
+      });
+      if(await saveDB()===false) return;
+      openInvoice(q);
+      resetDraftUI();
+      showMsg('new-msg',`تم حفظ التعديلات على ${q.number}`,'success');
+      return;
+    }
     const doc = await issueDocument({
       docType: draft.docType,
       clientName: draft.clientName.trim(),
@@ -986,6 +1010,22 @@ function applyDraftToUI(){
   renderSelectedList();
 }
 function resetDraftUI(){ draft = newDraft(); applyDraftToUI(); }
+document.getElementById('cancelEditBtn').addEventListener('click', ()=>{ resetDraftUI(); showMsg('new-msg','تم إلغاء التعديل','success'); });
+
+function startEdit(id){
+  const src = db.quotations.find(x=>x.id===id);
+  if(!src) return;
+  if(src.docType==='INV'){ alert('الفواتير الصادرة ما تتعدل. استخدمي "نسخ كجديد" وأصدري فاتورة جديدة.'); return; }
+  if(src.convertedTo && !confirm(`هذا العرض تحوّل لفاتورة ${src.convertedTo}. التعديل يغيّر العرض فقط وما يغيّر الفاتورة. تكملين؟`)) return;
+  draft = {
+    editingId: src.id, docType:'QT', clientName: src.clientName, clientPhone: src.clientPhone||'', clientVat: src.clientVat||'',
+    date: src.date, rush: !!src.rush, vat: !!src.vat, discountType: src.discountType||'pct', discountValue: src.discountValue||0,
+    items: src.items.map(i=>({...i})), notes: src.notes||'', dueDate: src.dueDate||''
+  };
+  document.querySelector('.tab[data-tab="new"]').click();
+  applyDraftToUI();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
 /* ---------------- ZATCA QR (المرحلة الأولى — TLV Base64) ---------------- */
 function zatcaTLV(fields){
@@ -1167,10 +1207,11 @@ function renderHistory(){
     <div class="hist-card">
       <div class="hist-info">
         <div class="name">${escapeHtml(item.clientName)}<span class="doc-badge ${isInv?'inv':'qt'}">${isInv?'فاتورة':'عرض سعر'}</span> <span class="st ${(STATUS[item.status]||STATUS.pending).cls}">${(STATUS[item.status]||STATUS.pending).ar}</span></div>
-        <div class="meta"><span class="num-tag">${escapeHtml(item.number||'')}</span> • ${fmtDate(item.date)} • ${item.items.length} خدمة • ${money(item.total)}${item.vat?' (شامل الضريبة)':''}${item.convertedTo?` • حُوّل لفاتورة <span class="num-tag">${escapeHtml(item.convertedTo)}</span>`:''}</div>
+        <div class="meta"><span class="num-tag">${escapeHtml(item.number||'')}</span> • ${fmtDate(item.date)} • ${item.items.length} خدمة • ${money(item.total)}${item.vat?' (شامل الضريبة)':''}${item.updatedAt?` • عُدّل ${fmtDate(item.updatedAt.slice(0,10))}`:''}${item.convertedTo?` • حُوّل لفاتورة <span class="num-tag">${escapeHtml(item.convertedTo)}</span>`:''}</div>
       </div>
       <div class="hist-actions">
         <button class="btn btn-ghost btn-sm" data-view="${item.id}">عرض / طباعة</button>
+        ${!isInv?`<button class="btn btn-ghost btn-sm" data-edit="${item.id}">تعديل</button>`:''}
         ${!isInv?`<button class="btn btn-primary btn-sm" data-conv="${item.id}">تحويل لفاتورة</button>`:''}
         <button class="btn btn-ghost btn-sm" data-dup="${item.id}">نسخ كجديد</button>
         <button class="btn btn-danger btn-sm" data-del="${item.id}">حذف</button>
@@ -1189,6 +1230,7 @@ function renderHistory(){
     await saveDB();
     renderHistory();
   }));
+  wrap.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click', ()=> startEdit(b.dataset.edit)));
   wrap.querySelectorAll('[data-conv]').forEach(b=>b.addEventListener('click', async ()=>{
     const src = db.quotations.find(x=>x.id===b.dataset.conv);
     if(!src) return;
@@ -1379,6 +1421,7 @@ function renderJobs(){
     q.paid = b.dataset.mode==='half' ? r2(q.total/2) : q.total;
     await saveDB(); renderJobs();
   }));
+  wrap.querySelectorAll('[data-jedit]').forEach(b=>b.addEventListener('click', ()=> startEdit(b.dataset.jedit)));
   wrap.querySelectorAll('[data-jview]').forEach(b=>b.addEventListener('click', ()=>{
     const q = db.quotations.find(x=>x.id===b.dataset.jview); if(q) openInvoice(q);
   }));
@@ -1417,6 +1460,7 @@ function jobCard(q){
     </div>
     <div class="job-actions">
       <button class="btn btn-ghost btn-sm" data-jview="${q.id}">عرض المستند</button>
+      ${q.docType!=='INV'?`<button class="btn btn-ghost btn-sm" data-jedit="${q.id}">تعديل</button>`:''}
       ${q.status!=='pending'&&q.status!=='rejected'&&rem>0.009&&paid<0.01?`<button class="btn btn-ghost btn-sm" data-jpay="${q.id}" data-mode="half">دفع العربون 50%</button>`:''}
       ${q.status!=='pending'&&q.status!=='rejected'&&rem>0.009?`<button class="btn btn-ghost btn-sm" data-jpay="${q.id}" data-mode="full">تم الدفع كامل</button>`:''}
       ${q.docType!=='INV'&&q.status==='approved'&&!q.convertedTo?`<button class="btn btn-primary btn-sm" data-jconv="${q.id}">إصدار فاتورة</button>`:''}
